@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirShield Junior — SafePlay Air &amp; Heat Guide for Kids</title>
+  <meta name="description" content="Real-time, kid-friendly air quality, heat, and UV safety advisor powered by live Open-Meteo data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <path d="M20 3L6 9v10c0 9.2 5.9 16.5 14 18 8.1-1.5 14-8.8 14-18V9L20 3z" fill="#0EA5E9" stroke="#0369A1" stroke-width="2"/>
+            <path d="M20 11c-3.5 3.5-5 6.5-5 9.5a5 5 0 0010 0c0-3-1.5-6-5-9.5z" fill="#FDE047"/>
+            <path d="M14 23c2.5-1.5 4.5-1.5 6 0s3.5 1.5 6 0" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AirShield Junior</h1>
+          <p class="brand-sub" data-i18n="tagline">SafePlay: Live Air &amp; Heat Guide for Kids</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+        </div>
+        <button type="button" id="btn-read-aloud" class="btn btn-soft" title="Read safety report aloud">
+          <span aria-hidden="true">🔊</span>
+          <span data-i18n="readAloud">Read Aloud</span>
+        </button>
+        <button type="button" id="btn-open-sim" class="btn btn-outline">
+          <span aria-hidden="true">🧪</span>
+          <span data-i18n="testMode">Test Simulator</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Location & Personalization Bar -->
+    <section class="control-panel card" aria-label="Location and Child Profile">
+      <div class="search-row">
+        <form id="city-search-form" class="search-box" autocomplete="off">
+          <label for="city-input" class="sr-only">Search your city</label>
+          <span class="search-icon" aria-hidden="true">📍</span>
+          <input
+            type="text"
+            id="city-input"
+            placeholder="Search any city (e.g., Dhaka, Toronto, London, Delhi)..."
+            aria-label="Search city"
+          />
+          <button type="submit" class="btn btn-primary" data-i18n="checkBtn">Check Safety</button>
+          <ul id="search-results" class="search-dropdown hidden" role="listbox" aria-label="Matching cities"></ul>
+        </form>
+
+        <button type="button" id="btn-gps" class="btn btn-secondary">
+          <span aria-hidden="true">🛰️</span>
+          <span data-i18n="useGps">Use My Location</span>
+        </button>
+      </div>
+
+      <div class="presets-and-profile">
+        <div class="quick-cities" aria-label="Quick city comparison">
+          <span class="micro-label" data-i18n="quickCompare">Quick Compare:</span>
+          <button type="button" class="chip" data-lat="23.8103" data-lon="90.4125" data-name="Dhaka, Bangladesh">Dhaka</button>
+          <button type="button" class="chip" data-lat="43.6532" data-lon="-79.3832" data-name="Toronto, Canada">Toronto</button>
+          <button type="button" class="chip" data-lat="28.6139" data-lon="77.2090" data-name="New Delhi, India">New Delhi</button>
+          <button type="button" class="chip" data-lat="64.1466" data-lon="-21.9426" data-name="Reykjavik, Iceland">Reykjavik</button>
+          <button type="button" class="chip" data-lat="1.3521" data-lon="103.8198" data-name="Singapore">Singapore</button>
+        </div>
+
+        <div class="profile-controls">
+          <label class="toggle-pill" for="asthma-toggle">
+            <input type="checkbox" id="asthma-toggle" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span class="toggle-label">🫁 <span data-i18n="asthmaMode">Asthma / Sensitive Lungs</span></span>
+          </label>
+
+          <label class="activity-select-wrap" for="activity-select">
+            <span class="micro-label" data-i18n="activityLabel">Activity:</span>
+            <select id="activity-select" aria-label="Activity level">
+              <option value="sports">⚽ Sports / Running</option>
+              <option value="play">🚲 Casual Play / Park</option>
+              <option value="walk">🚶 Walking to School</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner hidden" role="status"></div>
+    </section>
+
+    <!-- Simulator Drawer (Hidden by default) -->
+    <section id="simulator-drawer" class="simulator-drawer card hidden" aria-label="Scenario Simulator">
+      <div class="sim-header">
+        <div>
+          <h3>🧪 <span data-i18n="simTitle">Demo &amp; Emergency Scenario Simulator</span></h3>
+          <p class="muted" data-i18n="simDesc">Test how AirShield Junior protects kids during extreme pollution or heatwaves, then return to live data anytime.</p>
+        </div>
+        <button type="button" id="btn-exit-sim" class="btn btn-primary btn-sm" data-i18n="backToLive">Return to Live Data</button>
+      </div>
+      <div class="sim-presets">
+        <button type="button" class="chip sim-preset" data-aqi="28" data-pm25="6" data-temp="24" data-feels="24" data-uv="3" data-hum="50">🌿 Perfect Park Day</button>
+        <button type="button" class="chip sim-preset" data-aqi="118" data-pm25="42" data-temp="31" data-feels="34" data-uv="7" data-hum="65">😷 Moderate Smog</button>
+        <button type="button" class="chip sim-preset" data-aqi="185" data-pm25="112" data-temp="39" data-feels="44" data-uv="10" data-hum="72">🚨 Severe Heat + Smog</button>
+      </div>
+      <div class="sim-sliders">
+        <label>
+          <span>US AQI: <strong id="sim-aqi-val">110</strong></span>
+          <input type="range" id="sim-aqi" min="10" max="320" value="110" />
+        </label>
+        <label>
+          <span>Feels-Like Temp (°C): <strong id="sim-temp-val">32</strong></span>
+          <input type="range" id="sim-temp" min="5" max="48" value="32" />
+        </label>
+        <label>
+          <span>UV Index: <strong id="sim-uv-val">6</strong></span>
+          <input type="range" id="sim-uv" min="0" max="12" value="6" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Hero Verdict Banner -->
+    <section id="verdict-hero" class="verdict-hero card level-good" aria-live="polite">
+      <div class="verdict-left">
+        <div class="location-pill">
+          <span id="data-source-badge" class="source-badge live">● LIVE DATA</span>
+          <span id="location-name">Dhaka, Bangladesh</span>
+          <span id="updated-time" class="updated-time">Updating...</span>
+        </div>
+
+        <div class="verdict-badge-row">
+          <span id="verdict-pill" class="verdict-pill">SAFE TO PLAY</span>
+          <span class="score-pill">SafePlay Score: <strong id="safety-score">--</strong>/100</span>
+        </div>
+
+        <h2 id="verdict-headline" class="verdict-headline">Checking today's outdoor safety...</h2>
+        <p id="verdict-summary" class="verdict-summary">Fetching real-time air quality, heat, and UV index from Open-Meteo.</p>
+
+        <div class="live-metrics-strip">
+          <div class="metric-chip">
+            <span class="metric-label">US AQI</span>
+            <strong id="metric-aqi">--</strong>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-label">PM2.5</span>
+            <strong id="metric-pm25">--</strong>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-label" data-i18n="tempLabel">Feels Like</span>
+            <strong id="metric-temp">--</strong>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-label">UV Index</span>
+            <strong id="metric-uv">--</strong>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-label" data-i18n="humidityLabel">Humidity</span>
+            <strong id="metric-humidity">--</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="verdict-right">
+        <div id="mascot-container" class="mascot-box" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 4 Kid-Friendly Action Cards -->
+    <section class="action-grid" aria-label="Kid safety advice">
+      <article class="action-card card" id="card-play">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">⚽</span>
+          <div>
+            <h3 data-i18n="playTitle">Outdoor Play &amp; Sports</h3>
+            <span id="play-tag" class="tag">--</span>
+          </div>
+        </div>
+        <p id="play-advice" class="card-body-text">Calculating safe play duration...</p>
+      </article>
+
+      <article class="action-card card" id="card-mask">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">😷</span>
+          <div>
+            <h3 data-i18n="maskTitle">Mask Shield</h3>
+            <span id="mask-tag" class="tag">--</span>
+          </div>
+        </div>
+        <p id="mask-advice" class="card-body-text">Checking airborne PM2.5 particles...</p>
+      </article>
+
+      <article class="action-card card" id="card-water">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">💧</span>
+          <div>
+            <h3 data-i18n="waterTitle">Water Tracker</h3>
+            <span id="water-tag" class="tag">-- glasses today</span>
+          </div>
+        </div>
+        <p id="water-advice" class="card-body-text">Calculating hydration target...</p>
+        <div class="hydration-widget">
+          <div class="glasses-row" id="glasses-row" aria-label="Water glasses tracker"></div>
+          <div class="hydration-controls">
+            <span id="hydration-count" class="hydration-count">0 / 8</span>
+            <div>
+              <button type="button" id="btn-drink-water" class="btn btn-primary btn-sm">+1 Glass 💧</button>
+              <button type="button" id="btn-reset-water" class="btn btn-ghost btn-sm" title="Reset today's glasses">Reset</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="action-card card" id="card-sun">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">☀️</span>
+          <div>
+            <h3 data-i18n="sunTitle">Sun &amp; Heat Shield</h3>
+            <span id="sun-tag" class="tag">--</span>
+          </div>
+        </div>
+        <p id="sun-advice" class="card-body-text">Checking UV radiation and heat...</p>
+      </article>
+    </section>
+
+    <!-- Best Time to Play Forecast + Visual Comparison -->
+    <section class="two-col-grid">
+      <section class="card forecast-card" aria-label="Next 12 hours safety timeline">
+        <div class="section-head">
+          <div>
+            <h3>🕒 <span data-i18n="timelineTitle">Next 12 Hours: Best Time to Play</span></h3>
+            <p class="muted" id="best-window-text">Finding the cleanest &amp; coolest hour today...</p>
+          </div>
+        </div>
+        <div id="hourly-timeline" class="hourly-timeline" aria-label="Hourly SafePlay scores"></div>
+        <div class="legend-row">
+          <span><i class="dot good"></i> Safe (75–100)</span>
+          <span><i class="dot moderate"></i> Caution (50–74)</span>
+          <span><i class="dot unhealthy"></i> Limit/Indoors (&lt;50)</span>
+        </div>
+      </section>
+
+      <!-- Kid Science Explainer -->
+      <section class="card learn-card" aria-label="Science explained for kids">
+        <div class="section-head">
+          <div>
+            <h3>🔬 <span data-i18n="scienceTitle">What Do These Numbers Mean?</span></h3>
+            <p class="muted" data-i18n="scienceSub">Simple science behind your SafePlay score</p>
+          </div>
+        </div>
+        <div class="science-list">
+          <div class="science-item">
+            <span class="sci-badge">PM2.5</span>
+            <div>
+              <strong data-i18n="sci1Title">Tiny Invisible Dust</strong>
+              <p data-i18n="sci1Body">PM2.5 specks are 30x thinner than one strand of your hair! Breathing too many makes lungs tired during running.</p>
+            </div>
+          </div>
+          <div class="science-item">
+            <span class="sci-badge">Heat</span>
+            <div>
+              <strong data-i18n="sci2Title">"Feels Like" Temperature</strong>
+              <p data-i18n="sci2Body">High humidity stops sweat from cooling your skin, so 34°C can feel like 41°C to your body. Water keeps your engine cool!</p>
+            </div>
+          </div>
+          <div class="science-item">
+            <span class="sci-badge">UV</span>
+            <div>
+              <strong data-i18n="sci3Title">Sun Ray Strength</strong>
+              <p data-i18n="sci3Body">Even on cloudy days, UV above 6 can sunburn skin in 20 minutes. A hat and shade keep outdoor play safe.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Interactive Kid Micro-Quiz -->
+    <section class="card quiz-card" aria-label="AirShield Safety Check Quiz">
+      <div class="section-head">
+        <div>
+          <h3>🏆 <span data-i18n="quizTitle">Quick AirShield Safety Challenge</span></h3>
+          <p class="muted" data-i18n="quizSub">Test your outdoor smarts in 4 fun questions and earn your Junior Guardian badge!</p>
+        </div>
+        <div class="quiz-score-pill">
+          <span data-i18n="scoreLabel">Badge Score:</span> <strong id="quiz-score">0</strong> / 4
+        </div>
+      </div>
+
+      <div id="quiz-container" class="quiz-container"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>AirShield Junior</strong> — Built for <strong>GenHacks 2026</strong> (Healthcare &amp; Environmental Track) •
+        Live Weather &amp; Air Quality by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (Free &amp; Open API)
+      </p>
+      <p class="disclaimer">Educational &amp; preventive guidance only — always follow local school, parent, or doctor advice for medical conditions like asthma.</p>
+    </div>
+  </footer>
+
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/safetyEngine.js"></script>
+  <script defer src="./js/mascot.js"></script>
+  <script defer src="./js/chart.js"></script>
+  <script defer src="./js/quiz.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
